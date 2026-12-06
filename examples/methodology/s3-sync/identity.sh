@@ -53,7 +53,8 @@ if [[ "${1:-}" == "--write" ]]; then
 - You MUST NOT: push `knowledge-graph/` — only the publisher does.
 - You MUST NOT: run KG rebuild/publish or `data-push --delete` (publisher-only).
 - To request a rebuild: `kg_refresh.sh request "why"` then push.
-- Write via `./data-push.sh`; read the shared hub via the read-only mount.
+- Read with `./data-pull.sh --go` at the start of the day; write with `./data-push.sh --go` at the end (dry run first).
+- The read-only mount (`./mount-data.sh`, Linux/WSL only) is optional and only for browsing; nothing depends on it.
 - Orientation: repo root `AGENTS.md` points at this file.'
   fi
   cat > IDENTITY.md <<EOF

@@ -12,6 +12,10 @@
 > [`../research/PI_FINDINGS_2026-10-17.md`](../research/PI_FINDINGS_2026-10-17.md); markers:
 > **[TESTED]** (run locally), **[3rd-party]** (community package, untested), **NOT DOCUMENTED**.
 > Pi moves fast — re-check before reuse.
+>
+> **Methodology revision 2026-12-06.3** ([`METHODOLOGY_REVISION.md`](METHODOLOGY_REVISION.md)): frozen RED +
+> test-integrity gate, overwrite guard v2, knowledge items with a domain, `kg` added to the course `.pi/skills/`.
+> No Pi fact was re-tested for this revision; Pi facts stay as verified above.
 
 ---
 
@@ -80,12 +84,12 @@ tool names `mcp__<server>__<tool>`, as in Claude Code).
 | 3 | Provenance | Repro on pre-change baseline; regression vs pre-existing | `bash` + git · same harness |
 | 4 | Investigate | Cheap deterministic oracle before expensive model diagnosis | `codegraph_explore` (direct) → Serena → `_diag_*.py` |
 | 5 | Plan | `/skill:methodology-plan` → write the plan to `data/changes/<id>/` → **stop for agreement**. Optional: run read-only (`--tools read,grep,find,ls`) | Plan file · human |
-| 6 | Implement | TDD RED → GREEN; minimal diff | `edit` / `write` · test runner |
+| 6 | Implement | TDD RED → GREEN; minimal diff. Once RED, the test is **frozen**: run `scripts/test_integrity_gate.py --base <red-sha>` before claiming GREEN; only the human approves a weakening (`.test-integrity-allow`, with the reason). Pure input-shape helpers: property test with boundary values, canaried with a planted bug | `edit` / `write` · test runner · `bash` → gate |
 | 7 | Verify | Unit + scoped + full suite; outbound gate ×5 | Tests · Playwright · Docker |
 | 8 | Document | Write-once: issue note, STATUS pointer, QA, handover | Templates under `data/changes/` |
 | 9 | Sanitise | Scan **added** staged lines | `/skill:sanitise-diff` |
 | 10 | Hand off | Prepare branch + handover; **do not** push/PR/deploy | `block-external-git.ts` (global) + AGENTS.md gate |
-| 11 | Review + persist | Triage bot findings; update ledgers; refresh ticket graph | `gh` (read) · `/skill:kg-refresh` (see §8 caveat) |
+| 11 | Review + persist | Triage bot findings; update ledgers; write each durable lesson as a **knowledge item** (with its domain); `/skill:day end`; file a KG refresh request | `gh` (read) · `/skill:day` · `kg_refresh.sh request` (rebuild: §8 caveat) |
 
 Cost concentration is unchanged: cheap fact-finding in 1–4 and 9; expensive inference in 5–7.
 Use `/tree` or `/fork` for side quests so the main branch of the session stays lean.
@@ -203,13 +207,14 @@ Then:
 | Skill | Ports? | Notes |
 |---|---|---|
 | `kg` | **Unchanged** | Deterministic scripts; `/skill:kg <ticket|topic>`. |
-| `kg-refresh` | **Partly** | The `prepare` / `finalize` / `queue` / `request` bookends are scripts and run in Pi. The **semantic-extraction step** of `/graphify` dispatches general-purpose subagents, which Pi lacks → install the `subagent` example extension or [3rd-party] `pi-subagents` and adapt (**UNVERIFIED**), **or run that one step from Claude Code**. |
-| `day` | **Unchanged** | `/skill:day start` (not `/day`). Optional prompt template `~/.pi/agent/prompts/day.md` ("Run the day skill: $@") keeps `/day` muscle memory — an inference, not documented. |
-| `atlassian` | **Unchanged** | bash + `atl.py`; GET-only enforced by the tool. |
-| `evidence` | **Unchanged** | Read-only rests on the IAM role + skill text (no allowlist in Pi). |
-| `preview` | **Unchanged** | Local shell + Docker; `/skill:preview --doc <id>`. Nothing gates a second concurrent run or the LLM spend in Pi: one document at a time, always `--stop`. |
+| `kg-refresh` | **Partly — the rebuild stays in Claude Code** | The `prepare` / `finalize` / `queue` / `request` bookends are scripts and run in Pi. The **semantic-extraction step** of `/graphify` dispatches general-purpose subagents, which Pi lacks → **run that step from Claude Code** on the publisher machine (the methodology's position). A `subagent` example extension or [3rd-party] `pi-subagents` might stand in — **UNVERIFIED**, not recommended. Contributors only file `kg_refresh.sh request` — works in Pi as-is. |
+| `day` | **Unchanged** (kit 2026-12-06.3) | `/skill:day start` (not `/day`). Optional prompt template `~/.pi/agent/prompts/day.md` ("Run the day skill: $@") keeps `/day` muscle memory — an inference, not documented. Carries the kit check (Pi paths), ticket groups, the knowledge step (no auto-memory in Pi: sweep session notes), KG-due and KG-request blocks, and the overwrite-guard v2 outcomes (pull exit 6, push exit 4 + `--mark-merged`). |
+| `atlassian` | **Unchanged** | bash + `atl.py`; GET-only enforced by the tool, with **each person's own token**. Creating, editing, commenting on or transitioning tickets and updating wiki pages **stay with a person** (the one wiki write path needs a human-confirmed token). |
+| `evidence` | **Unchanged** | Read-only rests on the IAM role + the tool's read-only client + skill text (no allowlist in Pi). `discover --list` counts and groups failures and **downloads nothing**; it is what `day start` step 3c runs. |
+| `preview` | **Unchanged** | Local shell + Docker; `/skill:preview --doc <id>`. **Needs local setup** (Docker, `uv`, the cloud CLI, a clone of the consumer app, a model API key) — the tool itself is not shipped in this course. Nothing gates a second concurrent run or the LLM spend in Pi: one document at a time, always `--stop`; support files stay **outside `data/`**. |
 | `methodology-plan` | **Unchanged** | The plan gate becomes "plan file + human agreement". |
-| `sanitise-diff` | **Unchanged** | `git diff --cached` + scan. |
+| `sanitise-diff` | **Unchanged** | `git diff --cached` + scan; client names via `knowledge_capture.py names-scan` over the **common** list (ABORT if missing, never a silent pass). |
+| `knowledge-capture` | **Ported** ([`pi/skills/knowledge-capture/`](pi/skills/knowledge-capture/SKILL.md)) | One-off move of this machine's durable knowledge into `data/changes/knowledge/<owner>/`. The inventory has no Pi source (no auto-memory) — list `~/.pi/agent/AGENTS.md` and session notes by hand; items carry `origin_tool: pi`. |
 
 Frontmatter: Pi implements the Agent Skills spec (`name`, `description`, `license`, `compatibility`,
 `metadata`, `allowed-tools` (experimental), `disable-model-invocation`). **Unknown keys are ignored
@@ -247,7 +252,7 @@ save it under `data/changes/<id>/`, stop for agreement.
   AGENTS.md                  # global orientation (Pi's ~/.claude/CLAUDE.md)
   settings.json
   extensions/block-external-git.ts
-  skills/{kg,kg-refresh,methodology-plan,sanitise-diff,day,atlassian,evidence,preview}/SKILL.md
+  skills/{kg,kg-refresh,methodology-plan,sanitise-diff,day,atlassian,evidence,preview,knowledge-capture}/SKILL.md
   auth.json  mcp-auth.json  trust.json   # machine-local secrets/state — never synced
 .pi/
   mcp.json                   # project MCP (trusted projects only)
@@ -284,7 +289,8 @@ container; publish a one-page "how we run Pi here".
 | 11 gates + durable trail | Full parity (discipline, files) |
 | CodeGraph / Serena / Playwright roles | Parity via MCP — needs `toolExposure: direct`; only CodeGraph **[TESTED]** |
 | Plan → agree → implement | Parity as discipline; no plan-mode mechanism unless you add the example extension |
-| Block external git | Parity (**[TESTED]** extension); regex gates can be bypassed (`sh -c`, aliases) — same caveat as hooks |
+| Block external git | Parity (**[TESTED]** extension); regex gates can be bypassed (`sh -c`, aliases) — same caveat as hooks. Belt and braces for a human-run shell: a git `pre-push` hook that exits 1 unless `ALLOW_PUSH=1` (not shipped; the extension is the gate for the agent) |
+| Tests the author cannot weaken | Parity as a **step**: `scripts/test_integrity_gate.py` via `bash` + optional pre-commit hook; no Pi hook fires on "claiming GREEN" |
 | Permission prompts / allowlist | **Gap by design** → containers + `--tools` + extensions |
 | Ticket graph query | Full parity (`kg`) |
 | Ticket graph refresh | Partial: extraction step needs subagents → extension or Claude Code |

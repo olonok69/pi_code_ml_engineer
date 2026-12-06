@@ -253,13 +253,45 @@ Two refinements that turned out to matter more than the check itself:
   his day. He had. **Before concluding a teammate skipped a process step, check whether your own
   tooling ate the evidence.**
 
+**Guard v2 (2026-11-27): every file, both directions.** The hub-file guard covered a handful of
+files; everything else stayed last-writer-wins, and a machine that had not pulled pushed stale
+copies of a teammate's ticket docs back over his edits three times in one week. Guard v2 records,
+per machine, which store version of each key it last saw, and classifies every key:
+
+| Store changed? | Local changed? | Pull | Push |
+|---|---|---|---|
+| no | no | nothing to do | nothing to do |
+| yes | no | take theirs (snapshot first); a **same-size** edit the sync tool cannot see is fetched explicitly | `stale … skipped` — ours is old, not uploaded |
+| no | yes | `keep <file>` — your unpushed edit is kept | upload |
+| yes | yes | ⛔ **exit 6** — left as yours; diff, merge | ⛔ **exit 4** `REFUSED` — diff, merge |
+
+After a merge: `./data-push.sh --go --mark-merged <root>/<path>`. `--allow-clobber` still exists,
+and is still only for "the user confirmed ours supersedes theirs". Exit 4 with "the overwrite guard
+could not run" is an expired token, not a conflict: re-login first. The run's **start** time is
+logged too, because anything another machine wrote during a long push was never seen by it.
+
 Course scripts (genericised): [`examples/methodology/s3-sync/`](../../../examples/methodology/s3-sync/).
-Routine that drives them: the Cursor [`day` skill](../../../examples/skills-plugins/.pi/skills/day/SKILL.md)
+Routine that drives them: the [`day` skill](../../../examples/skills-plugins/.pi/skills/day/SKILL.md)
 (`day start` / `day end` / `day status` / `day baton`). Query the derived index with
 [`kg`](../../ai-agents-code-methodology/cursor/skills/kg/SKILL.md); contributors
 file a rebuild with
 [`kg-refresh`](../../ai-agents-code-methodology/cursor/skills/kg-refresh/SKILL.md)
 (publisher only rebuilds; `--clear` must delete consumed keys in the store).
+
+#### The `day` routine across agents
+
+Same routine, same scripts, same gates; only the invocation and the enforcement differ.
+
+| | Claude Code | Cursor | Copilot (CLI) | **Pi** |
+|---|---|---|---|---|
+| Invoke | `/day start` · `/day end` | `/day start` or ask for the `day` skill | `.github/skills/day/` (to re-verify against the Copilot docs) | **`/skill:day start`** · `/skill:day end` (optional prompt template `day.md` restores `/day`) |
+| Where the skill lives | `~/.claude/skills/day/` | `.cursor/skills/day/` | `.github/skills/day/` | `~/.pi/agent/skills/day/` or `.pi/skills/day/` |
+| Kit check (step 2b) | `version:` line vs the kit | same | same | same — re-copy `pi/skills/` by hand (no installer target) |
+| Knowledge step (`day end` 1b) | memory sweep of `~/.claude/projects/*/memory/` | rules and plans you created | instructions you created (to re-verify) | **no auto-memory** — sweep session notes; items carry `origin_tool: pi` |
+| KG refresh due (5b / 4b) | runs `kg-refresh` | runs `kg-refresh` (extraction via Cursor subagents or Claude Code) | Claude Code | **extraction step stays in Claude Code** (needs subagents); request/queue/label check run in Pi |
+| What stops a push / PR | hooks + allowlist | rules + `hooks.json` | `.github/hooks` (to re-verify) | global **`block-external-git.ts`** extension (Pi has no permission prompts) |
+| Read-only tools (`evidence`, `atlassian`) | allowlist + role/GET-only tool | same | same | **role + GET-only tool only** — nothing else gates them |
+
 
 > ⚠️⚠️ **A safety guard can silently disable the instrument that proves the habit.**
 > A pre-pull snapshot installed its own `trap ... EXIT` to clean up a temp file.

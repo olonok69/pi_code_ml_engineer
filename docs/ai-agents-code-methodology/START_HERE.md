@@ -19,7 +19,8 @@ Set up a reliable AI agent workflow (Cursor, **Pi** or GitHub Copilot) with:
 | **Pi** (minimal terminal agent; you build the guard rails) | `PI_ADAPTATION.md` → `pi/README.md` | ledger templates, then the bash block in `pi/README.md` |
 | **GitHub Copilot** | `COPILOT_ADAPTATION.md` | `scripts/bootstrap-new-repo.ps1` |
 
-Shared methodology (both paths): `README.md`, `TECHNICAL.md`.
+Shared methodology (all paths): `README.md`, `TECHNICAL.md`.
+Revision carried by this pack: **2026-12-06.3** — see `METHODOLOGY_REVISION.md` for what changed.
 
 ## Fast path — Cursor (30–60 minutes)
 

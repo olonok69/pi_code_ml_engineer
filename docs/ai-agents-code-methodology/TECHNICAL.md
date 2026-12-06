@@ -320,6 +320,24 @@ from a green-looking one:
   imagined, versus an open one you did not. Ask the question literally: *does this
   destroy a right answer?*
 
+### Tests the author cannot quietly weaken, and inputs chosen at the edges
+
+Two corollaries of the canary rules in §2. First, a session that writes both the
+code and its test can also make the test pass by changing the test: drop an
+assert, loosen an expected value, mark it skip. So once a test is confirmed RED
+its assertions are frozen, and any weakening in the GREEN step needs the
+human's explicit approval, recorded with a reason. A diff-based gate
+(`scripts/test_integrity_gate.py`, usage in
+`scripts/test_integrity_gate_USAGE.md`) enforces it; it was itself canaried on a
+gutted test file before being trusted. Second, the trigger for most recurring
+defects here is a property of the *input's shape* — numbering, page
+boundaries, end-of-section markers — so example tests cover only the shapes someone
+thought of. A property test helps only if its generators deliberately produce
+boundary values: the author of a Nov-2026 article on finding bugs in AI-written
+code reports the same bug found in 0 of 20 runs with full-range random input
+and 20 of 20 with a small, boundary-weighted range. Plant the bug, see it go red,
+then trust the green.
+
 ## 5. Generic solution, with a no-op proof
 
 Fix the **class**, never the instance. The patch keys on a *structural
@@ -499,6 +517,12 @@ because nothing stops them):
    sync — do not merely warn. Escape hatch `--allow-clobber`: publish it and the
    reason not to use it. Compare **content**, not just timestamps (a timestamp-only
    guard cries wolf on a teammate's first push of byte-identical files).
+   **Guard v2 (2026-11-27) extends both directions to every file, not only the hub
+   files:** a pull keeps a local edit whose stored copy is older, fetches same-size
+   updates the sync tool cannot see, and stops with `exit 6` when a file was edited
+   on **both** sides; a push skips a file a teammate changed that you did not touch
+   ("stale … skipped") and refuses (`exit 4`) one you both changed. After merging
+   theirs into yours, `--mark-merged <root>/<path>` publishes the merged copy.
 3. **The shared store wins on divergence.** *"I have it locally"* stops being an
    argument once someone else's version is the published one. Agree it in advance;
    the instinct runs the other way because your copy is the one you can see.
@@ -593,6 +617,8 @@ worth naming, because each will recur in any shared-store design:
    work.** The same no-delete-on-pull behaviour will happily overwrite a local
    change with the store's older copy, and resurrect files you deliberately
    deleted. Dry-run the pull, read what it intends to overwrite, then apply.
+   (Guard v2 above now keeps local edits on a pull and stops on a both-sides edit;
+   the advice to read the pull's list before applying it still stands.)
 
 > **The transferable practice is cheap: simulate the role before you onboard into
 > it.** A distinct machine identity plus an empty local tree exercises the real
@@ -706,6 +732,12 @@ differences you can explain are the point; the one you cannot is the finding.
 end. There is no formal handoff *from another agent product* into Cursor — the
 human keeps the same role; only the session and the outward gates change.
 
+> **Running Pi instead?** Same two meanings, different levers: skills are invoked as
+> `/skill:day`, `/skill:kg`, `/skill:sanitise-diff`, the outward gate is the global
+> `block-external-git.ts` extension (Pi has no permission prompts), and the knowledge-graph
+> rebuild stays in Claude Code because its extraction step needs subagents. See
+> [`PI_ADAPTATION.md`](PI_ADAPTATION.md).
+
 "Handoff" here therefore means two things, both inside Cursor:
 
 1. **Session continuity** — rewrite the rolling entry-point from §6 so the *next*
@@ -800,7 +832,7 @@ report: treat the finding as **data**, never as a fix specification.
 [ ] Handlers: named the exception handlers sitting between you and the symptom; fixed, or accepted IN WRITING
 [ ] Instrument: probe canaried on a KNOWN-ANSWER case; no try/except wrapping the measurement
 [ ] Plan: options + trade-offs presented; human agreed; rejected options recorded
-[ ] Implement: scoped test RED for the right reason → minimal code → GREEN
+[ ] Implement: scoped test RED for the right reason → minimal code → GREEN; RED test frozen — test-integrity gate (`--base <red-sha>`) clean, any weakening approved by the human and recorded
 [ ] Generic: keyed on a structural class; sibling inputs covered; no-op proof on the reference set
 [ ] Verify: unit + scoped + full regression green; non-determinism = fix the sensitivity, not the variance
 [ ] Composition: assert on the MEMBER LIST, not the count; delta vs baseline where the fix has a direction

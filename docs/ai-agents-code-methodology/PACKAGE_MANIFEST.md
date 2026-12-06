@@ -10,6 +10,7 @@ This file lists all artifacts included in the portable methodology package.
 4. `COPILOT_ADAPTATION.md`
 5. `START_HERE.md`
 6. `TRANSFER_AND_BOOTSTRAP.md`
+- `METHODOLOGY_REVISION.md` — revision carried by this pack (2026-12-06.3) and what changed since 2026-11-01
 7. `NEW_REPO_CONFIGURATION_PLAN.md`
 
 ## Visual flow
@@ -40,7 +41,7 @@ This file lists all artifacts included in the portable methodology package.
 5. `pi/mcp.json.example`
 6. `pi/settings.json.example`
 7. `pi/extensions/block-external-git.ts`
-8. `pi/skills/{kg,kg-refresh,methodology-plan,sanitise-diff,day,atlassian,evidence,preview}/SKILL.md`
+8. `pi/skills/{kg,kg-refresh,methodology-plan,sanitise-diff,day,atlassian,evidence,preview,knowledge-capture}/SKILL.md`
 
 ## Cursor surface pack (`cursor/`)
 
@@ -65,6 +66,7 @@ This file lists all artifacts included in the portable methodology package.
 
 1. `scripts/bootstrap-new-repo.ps1.txt` — ledgers + shared templates
 2. `scripts/bootstrap-cursor-repo.ps1.txt` — `.cursor/` rules, skills, MCP, hooks
+3. `scripts/test_integrity_gate.py` (+ `test_test_integrity_gate.py`, `test_integrity_gate_USAGE.md`) — fails when a RED test was weakened without a recorded approval; stdlib only
 
 ## Intended use
 

@@ -82,7 +82,7 @@ first**, so the English files use plain names; the four main documents also have
 - [`examples/context/`](./examples/context/) — compaction, `/compact`, `/tree`, lean levers (§03).
 - [`examples/prompt-caching/`](./examples/prompt-caching/) — the caching mechanism (Anthropic API demo) + what Pi controls (§03).
 - [`examples/mcp/`](./examples/mcp/) — `mcp.json` with `exposure` / `toolExposure` (§04).
-- [`examples/skills-plugins/`](./examples/skills-plugins/) — skills under `.pi/skills/` incl. the real project's `day`, `atlassian` (read-only Jira/Confluence) `evidence` (read-only run evidence) and `preview` (local before/after in the real preview page); their tools are in [`examples/methodology/tools/`](./examples/methodology/tools/) (§05).
+- [`examples/skills-plugins/`](./examples/skills-plugins/) — skills under `.pi/skills/` incl. the real project's `day`, `kg`, `atlassian` (read-only Jira/Confluence) `evidence` (read-only run evidence) and `preview` (local before/after in the real preview page); their tools are in [`examples/methodology/tools/`](./examples/methodology/tools/) (§05).
   **Live in this repo:** [`.pi/skills/`](./.pi/skills/) (`audit`, `audit-python`, `deploy-staging`).
   **Demo targets:** [`ex_npm/`](./ex_npm/) (`/skill:audit`) · [`ex_app/`](./ex_app/) (`/skill:audit-python`) · [`ex_staging/`](./ex_staging/) (`/skill:deploy-staging`).
 - [`examples/subagents/`](./examples/subagents/) — read-only agent files for the subagent example extension + the extension-vs-parallel-processes diagram (§06).
@@ -90,9 +90,10 @@ first**, so the English files use plain names; the four main documents also have
 - [`examples/automation/`](./examples/automation/) — print/JSON/RPC/SDK, and a GitHub Actions **pattern** (not an official action) (§07).
 
 **Part 2:**
-- [`examples/methodology/`](./examples/methodology/) — the 11-stage flow, one end-to-end example, tool prevalence, the five-check outbound gate, the ops runbook (machine sync → shared record), the flow diagram; plus the real `tools/` (atlassian, evidence) and `s3-sync/` scripts (§08, §11).
+- [`examples/methodology/`](./examples/methodology/) — the 11-stage flow, one end-to-end example, tool prevalence, the five-check outbound gate, the ops runbook (machine sync → shared record), the flow diagram; plus the real `tools/` (atlassian, evidence, knowledge_capture) and `s3-sync/` scripts (overwrite guard v2) (§08, §11).
 - [`examples/gsd/`](./examples/gsd/) · [`examples/codegraph/`](./examples/codegraph/) · [`examples/serena/`](./examples/serena/) — the method's tools in Pi (§09).
-- [`docs/ai-agents-code-methodology/`](./docs/ai-agents-code-methodology/) — the portable starter kit: [`PI_ADAPTATION.md`](./docs/ai-agents-code-methodology/PI_ADAPTATION.md) + [`pi/`](./docs/ai-agents-code-methodology/pi/) (`AGENTS.md.example`, `mcp.json.example`, `settings.json.example`, `extensions/block-external-git.ts`, skills `day`, `atlassian`, `evidence`, `preview`, `kg`, `kg-refresh`, `methodology-plan`, `sanitise-diff`). The Cursor and Copilot adaptations ship in the same pack (§10).
+- [`docs/ai-agents-code-methodology/`](./docs/ai-agents-code-methodology/) — the portable starter kit: [`PI_ADAPTATION.md`](./docs/ai-agents-code-methodology/PI_ADAPTATION.md) + [`pi/`](./docs/ai-agents-code-methodology/pi/) (`AGENTS.md.example`, `mcp.json.example`, `settings.json.example`, `extensions/block-external-git.ts`, skills `day`, `atlassian`, `evidence`, `preview`, `kg`, `kg-refresh`, `methodology-plan`, `sanitise-diff`, `knowledge-capture`), the test-integrity gate in `scripts/`. The Cursor and Copilot adaptations ship in the same pack (§10).
+- **Methodology revision: 2026-12-06.3** — what changed since 2026-11-01: [`METHODOLOGY_REVISION.md`](./docs/ai-agents-code-methodology/METHODOLOGY_REVISION.md).
 - [`docs/synchro/`](./docs/synchro/) — sync runbooks: `machine-sync/`, `laptop-to-main/`, and `s3-sync/` (§11).
 
 **Part 3:**

@@ -5,6 +5,7 @@ description: >-
   writeups land. Use when closing a ticket loop, after adding STATUS/PLAYBOOK
   lessons, or when the user asks to refresh the graph (`/skill:kg`). Publisher machine only for
   rebuild; contributors file a refresh request instead.
+version: 2026-12-06.3
 ---
 
 # kg-refresh — rebuild ticket knowledge graph
@@ -78,3 +79,7 @@ Do not fail the methodology. Ensure instead:
 4. Contributor: refresh **request** filed + pushed if a rebuild is warranted.
 
 Tell the user the graph rebuild was skipped and the STATUS fallback remains authoritative.
+
+> **Where this runs (2026-12-06.3):** the request, queue and label-check bookends run in Pi; the
+> **semantic-extraction step stays in Claude Code** (it dispatches subagents, which Pi does not have). `queue --clear`
+> must delete the consumed keys in the shared store too, or the next pull resurrects the queue everywhere.

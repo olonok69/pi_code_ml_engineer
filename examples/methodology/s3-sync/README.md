@@ -7,7 +7,7 @@ comments is there because it cost something.
 > ⚠️ The one file NOT here is `config.env`. It names a bucket, two account profiles and a machine
 > role, and it must never be committed, synced or packaged. Start from
 > [`config.env.example`](./config.env.example) — and read it first, because **that is where the
-> design lives**. Genericising the eleven scripts for this course changed *one line in one file*;
+> design lives**. Genericising the first eleven scripts for this course changed *one line in one file*;
 > everything environment-specific was already in the config.
 
 ## The model in one paragraph
@@ -21,20 +21,21 @@ no merge. Everything here exists to make that cost survivable.
 
 | Script | What it does |
 |---|---|
-| `data-pull.sh` | Store → local. Dry-run by default. Snapshots every local file it would replace, into `_prepull/<ts>/`, and prints the undo. Exits 3 on case-colliding keys. |
-| `data-push.sh` | Local → store. Dry-run by default. **Refuses (exit 4)** if a shared hub file moved in the store since this machine last synced. Never uploads another machine's ledger. |
-| `activity.sh` | Who pulled/pushed, per machine, from the append-only ledgers. |
+| `data-pull.sh` | Store → local. Dry-run by default. Snapshots every local file it would replace, into `_prepull/<ts>/`, and prints the undo. **Guard v2:** keeps a local edit whose store copy is older (`keep …`), fetches same-size updates the CLI cannot see, and **exits 6** on a file edited on both sides (yours kept). Exits 3 on case-colliding keys, 4 if the guard could not run. |
+| `data-push.sh` | Local → store. Dry-run by default. **Guard v2 covers every file:** skips a file a teammate changed that you did not touch (`stale … skipped`) and **refuses (exit 4)** one changed on both sides; after merging, `--mark-merged <root>/<path>` publishes it. Never uploads another machine's ledger, nor another owner's knowledge items. |
+| `activity.sh` | Who pulled/pushed, per machine, from the append-only ledgers — plus each machine's last **tool** run (`tool:atl`, `tool:status-sync`, …, with a non-zero exit shown), so adoption of the read-only tools is measured, not assumed. |
 | `publisher.sh` | The advisory baton for the single-writer role: `status` / `claim` / `release`. |
 | `identity.sh` | Generates the machine-local `IDENTITY.md` with live checks (account authenticated, bucket reachable, mount present). |
 | `ledger_check.sh` | Append-only check on pull: a line present locally and absent from the incoming copy is a deletion or a clobber. |
-| `validate.sh` | A machine is not set up until this prints `MACHINE READY`. |
+| `validate.sh` | A machine is not set up until this prints `MACHINE READY`. Also checks the person's own tracker/wiki token with one GET, if the file exists (reported, never counted in the verdict; the token is never printed). |
 | `mount-data.sh` / `unmount-data.sh` | The **read-only** live view. Never write through a mount. |
 | `_activity_log.sh` | One JSON line per run, to `_activity/<machine>.jsonl`. |
 | `_config_check.sh` | Actionable failure when `config.env` predates the per-root model. |
 | `delete.sh` | **Publisher only, baton held.** Deletes ONE file from the store on purpose and appends a tombstone to `_deletions.jsonl`; `--list`, `--check` (deleted files that came back), `--restore`, `--record-only`. Dry-run by default. |
+| `_sync_guard.py` | The overwrite guard v2 (stdlib Python 3.6+): per key, did the store copy change since this machine last saw it, and did the local copy? Base records in `.guard-seen/<machine>.tsv` — per machine, never shared. |
 | `_deletions.sh` | Sourced by pull, push and `delete.sh`: reads the tombstone list (404 = empty; any other failure = unreadable, never empty), moves tombstoned files aside on pull, excludes them on push. |
 
-## Six things worth reading the code for
+## Seven things worth reading the code for
 
 **1. The guard must cover both directions.** A pull clobbers *you*, and you can be made to notice.
 A push clobbers *your colleague*, and you cannot — the evidence is on a machine you never look at.
@@ -77,6 +78,18 @@ that cannot read the list **refuses** (exit 5), because an unreadable list read 
 the bug it exists to stop. Note the 404 test: an expired SSO token also says "does not exist", so
 only S3's own `NoSuchKey` counts as "no deletions yet".
 
+**7. Make an overwrite reversible before you make it — then make it unnecessary (guard v2, 2026-11-27).**
+The snapshot made a pull *reversible*, not *safe*: it still replaced local edits, and merging them back
+from `_prepull/` was manual work that nobody did. And the hub-file guard covered seven files; every
+other key stayed last-writer-wins, so a machine that had not pulled pushed stale copies of a teammate's
+ticket docs back over his edits three times in one week. Guard v2 records, per machine, the store
+version each key had when this machine last saw it, and classifies every key both ways: changed only in
+the store → take theirs (or skip it on push); changed only here → keep ours; changed on both sides →
+stop (pull exit 6, push exit 4) and merge by hand, then `--mark-merged`. Two details that cost real
+incidents: a same-size edit is invisible to `aws s3 sync` (it compares size and mtime), so the guard
+fetches those itself; and the run's **start** time is logged, because anything another machine wrote
+during a 20-minute push was never seen by it.
+
 ## Try it
 
 ```bash
@@ -85,6 +98,7 @@ cp config.env.example config.env     # then edit it
 ./data-pull.sh                       # preview  ->  --go to apply
 ./data-push.sh                       # preview  ->  --go to apply
 ./data-push.sh --root changes        # limit to one root
+./data-push.sh --go --mark-merged changes/STATUS.md   # after merging a refused file
 ./activity.sh                        # who synced, when, per machine
 ./delete.sh <path> "why"             # publisher: preview a deliberate deletion  ->  --go
 ./delete.sh --list                   # what was deleted, by whom, why

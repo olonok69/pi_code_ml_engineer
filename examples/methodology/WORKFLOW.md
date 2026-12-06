@@ -23,14 +23,18 @@
 5. **Plan** — Pi has **no plan mode**: write the plan to `data/changes/<ticket>/` (skill
    `methodology-plan`), get explicit human agreement, rejected options written down. Optional: the
    `plan-mode/` example extension for an enforced read-only phase.
-6. **Implement** — only after agreement; TDD RED → GREEN; minimal change.
+6. **Implement** — only after agreement; TDD RED → GREEN; minimal change. Once RED, the test is frozen:
+   `scripts/test_integrity_gate.py --base <red-sha>` must be clean before GREEN, and only the human approves a
+   weakening (with its reason, in `.test-integrity-allow`) — see `docs/ai-agents-code-methodology/scripts/`.
 7. **Verify** — unit + scoped + regression; outbound (**five checks**): validate the instrument ·
    wrapper · local JSON (member list, not a total) · Docker image · look at the output.
 8. **Document** — write-once under `data/changes/`.
 9. **Sanitise** — skill `sanitise-diff` on **added** lines of the staged diff.
 10. **Handoff** — the agent does **not** push/PR/deploy unless explicitly asked (global
     extension `block-external-git.ts`, [TESTED]). Prepares branch + handover.
-11. **Bot review + persist** — triage findings; `FOLLOWUPS` / `PLAYBOOK`; skill `kg-refresh` if applicable.
+11. **Bot review + persist** — triage findings; `FOLLOWUPS` / `PLAYBOOK`; each durable lesson / constraint /
+   decision / convention as a **knowledge item** with its domain (`/skill:day end`, step 1b); a KG refresh
+   request if the corpus moved (the rebuild's extraction step runs in Claude Code).
 
 ## Cost per stage (same philosophy)
 

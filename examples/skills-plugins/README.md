@@ -44,16 +44,17 @@ in this folder keep only `name` + `description` anyway, so they are portable as-
 | [`audit`](./.pi/skills/audit/SKILL.md) | npm audit + tests, evidence over claims | `/skill:audit ex_npm` |
 | [`audit-python`](./.pi/skills/audit-python/SKILL.md) | pip-audit + tests/smoke | `/skill:audit-python ex_app` |
 | [`deploy-staging`](./.pi/skills/deploy-staging/SKILL.md) | tests → build → **human OK** → deploy → smoke | `/skill:deploy-staging ex_staging` |
-| [`day`](./.pi/skills/day/SKILL.md) | The methodology's start/end-of-day routine for the shared record (role-aware) | `/skill:day start` |
+| [`day`](./.pi/skills/day/SKILL.md) | The methodology's start/end-of-day routine for the shared record (role-aware; kit 2026-12-06.3: kit check, knowledge step, KG-due, overwrite guard v2) | `/skill:day start` |
+| [`kg`](./.pi/skills/kg/SKILL.md) | History-first lookup in the ticket knowledge graph — deterministic, no agent step; the rebuild (`kg-refresh`) stays in Claude Code because its extraction needs subagents | `/skill:kg <ticket-or-topic>` |
 | [`atlassian`](./.pi/skills/atlassian/SKILL.md) | Read-only Jira/Confluence; tool in [`../methodology/tools/atlassian/`](../methodology/tools/atlassian/) | `/skill:atlassian jira issue PROJ-123` |
 | [`evidence`](./.pi/skills/evidence/SKILL.md) | Read-only run-evidence capture; core in [`../methodology/tools/evidence/`](../methodology/tools/evidence/) | `/skill:evidence discover --env dev --since 24h --list` |
-| [`preview`](./.pi/skills/preview/SKILL.md) | Local before/after of a document in the real preview page, in the deployed image; tool stays in the project ([why](../methodology/tools/README.md#3-not-shipped-here-preview-and-ticket_status)) | `/skill:preview --doc <id>` |
+| [`preview`](./.pi/skills/preview/SKILL.md) | Local before/after of a document in the real preview page, in the deployed image; tool stays in the project ([why](../methodology/tools/README.md#4-not-shipped-here-preview-ticket_status-and-ticket_card)) | `/skill:preview --doc <id>` |
 
 The first three are also **live** in this repo's root [`.pi/skills/`](../../.pi/skills/) (open the repo in
 Pi, `/trust`, then invoke). `day`'s scripts: [`../methodology/s3-sync/`](../methodology/s3-sync/).
 
 **Read-only is enforced by the tools, not by Pi.** Pi has no allowlist: `atl.py` sends GET only (tested),
-`evidence` wraps boto3 in a read-only client (tested) and runs under a read-only IAM role. That is the
+`evidence` wraps boto3 in a read-only client (tested), runs under a read-only IAM role, and `discover --list` downloads nothing. Writes to the tracker or wiki stay with a person (each with their own token); `preview` needs local setup (Docker, a consumer-app clone, a model key). That is the
 same design as in the other volumes — it just carries more weight here.
 
 ## 3. Prompt templates — Pi's slash commands

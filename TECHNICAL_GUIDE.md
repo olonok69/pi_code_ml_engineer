@@ -792,6 +792,28 @@ Diagram: [`methodology/flow.png`](./examples/methodology/flow.png) (source `flow
 > matching it reproduces the bug. Derive the target from the document's structure and the contract, and say so
 > plainly when the ticket's expectation is wrong (real case: the ticket said 12; the correct answer was 13).
 
+> **The author does not move its own goalposts** (revision 2026-12-06.3). A session that writes the code
+> *and* its test can also make the test pass by changing the test — drop an assert, loosen an expected value,
+> mark it skip. So once a test is confirmed RED its assertions are **frozen**: record the RED commit, run
+> [`scripts/test_integrity_gate.py`](./docs/ai-agents-code-methodology/scripts/test_integrity_gate.py)
+> `--base <red-sha>` through Pi's `bash` tool before claiming GREEN, and let **only the human** approve a
+> weakening, with its reason, in `.test-integrity-allow`. The gate fails closed and was itself canaried on a
+> gutted test file. For pure helpers over input *shapes*, add a property test whose generators deliberately
+> include the boundaries (empty, one character, token at start/end, maximum length) — a full-range generator
+> rarely finds the edge — then plant the bug and watch it go red before trusting the green.
+>
+> **Canary the negative, not just the positive.** A clean result ("nothing found", "no regressions") is the
+> reading that must be proven capable of changing. The most expensive failures here are **instruments that
+> report success while doing nothing** — a guard whose check never runs, a counter whose pattern never
+> matches, a lock whose read failure becomes "unlocked". Code review cannot see them and tests assert the
+> same wrong thing; only a known-answer case that *should* fail can. If you cannot build that case, you do
+> not have a gate — you have a comment.
+>
+> **Persist = knowledge items.** Stage 11 writes each durable lesson / constraint / decision / convention
+> once, as `data/changes/knowledge/<owner>/<date>-<slug>.md` with its **domain** (`[product]`,
+> `[methodology]`, or both); agent memory — in Pi, your session notes — keeps only in-flight state.
+> `/skill:day end` asks for it every day.
+
 ### Tool-precedence (see [`methodology/tools.md`](./examples/methodology/tools.md))
 `AGENTS.md` doesn't just say *what* to do, but **with which tool and in what order**
 (cheap→expensive, deterministic→probabilistic):
@@ -1005,6 +1027,9 @@ runbook: [`docs/synchro/s3-sync/README.md`](./docs/synchro/s3-sync/README.md); s
 | ⚠️⚠️ **Guard BOTH directions** | Measured: two machines edited the status ledger the same afternoon; the second push replaced the first — **11 lines gone, no conflict, no error**. Guard the push: if the stored copy moved since you last synced, **refuse (exit 4 / `REFUSED`)**. Escape hatch `--allow-clobber`, documented with the reason not to use it. |
 | ⚠️ **A per-machine file needs exactly ONE writer, enforced in the tool** | Our tool uploaded every machine's copy of everyone's file, rolling a colleague's record back. **The first symptom was a wrong conclusion about a person.** |
 | ⚠️ **A guard that cries wolf on day one teaches people to override it** | The guard now asks: *would this upload actually change the stored object?* **A guard's false-positive rate is a safety property.** |
+| ⚠️⚠️ **Guard v2: every file, both directions** (2026-11-27) | The hub guard covered a handful of files; a machine that had not pulled pushed stale copies of a teammate's ticket docs back over his edits **three times in one week**. Now, per key: changed only in the store → take theirs (push: `stale … skipped`); only here → keep ours (pull: `keep …`); both → **pull exit 6 / push exit 4**, merge, then `--mark-merged`. A same-size edit is invisible to `aws s3 sync`, so the guard fetches it itself. |
+| **Make an overwrite reversible before you make it** | Any bulk operation that can replace local work snapshots what it is about to replace, prints the list and states the undo command. The loss from a routine sync that "succeeded" is silent and found days later, if at all. |
+| **A name is not an identity across system boundaries** | Before syncing two systems, ask whether each treats names identically — case, Unicode normalisation, path separators, length limits. A macOS file name carried U+202F before "PM"; a typed key never matched it. Build deletions from a listing (`delete.sh --find`), never from a typed path. |
 
 **The agent-specific part — the machine has a role.** Each machine declares `MACHINE_NAME` /
 `MACHINE_ROLE` in its `config.env`; `identity.sh --write` generates a **machine-local** `IDENTITY.md`, and

@@ -5,6 +5,7 @@ description: >-
   file against a page), via the Atlassian REST token. Read-only. Use when a ticket's live status, links or
   comments are needed, to export a ticket's XML into its data/changes/<ticket>/ folder, or to compare a local
   doc with its Confluence page.
+version: 2026-12-06.3
 ---
 
 # atlassian: read-only Jira + Confluence

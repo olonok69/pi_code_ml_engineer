@@ -85,7 +85,7 @@ tienen **copia en español** (desde el 2026-11-06). La presentación y el materi
 - [`examples/context/`](./examples/context/) — compactación, `/compact`, `/tree`, palancas para un contexto ligero (§03).
 - [`examples/prompt-caching/`](./examples/prompt-caching/) — el mecanismo de caché (demo con la API de Anthropic) + lo que controla Pi (§03).
 - [`examples/mcp/`](./examples/mcp/) — `mcp.json` con `exposure` / `toolExposure` (§04).
-- [`examples/skills-plugins/`](./examples/skills-plugins/) — skills en `.pi/skills/`, incluidas las del proyecto real: `day`, `atlassian` (Jira/Confluence en solo lectura), `evidence` (evidencias de ejecución en solo lectura) y `preview` (antes/después en local en la página de previsualización real); sus herramientas están en [`examples/methodology/tools/`](./examples/methodology/tools/) (§05).
+- [`examples/skills-plugins/`](./examples/skills-plugins/) — skills en `.pi/skills/`, incluidas las del proyecto real: `day`, `kg`, `atlassian` (Jira/Confluence en solo lectura), `evidence` (evidencias de ejecución en solo lectura) y `preview` (antes/después en local en la página de previsualización real); sus herramientas están en [`examples/methodology/tools/`](./examples/methodology/tools/) (§05).
   **Activas en este repo:** [`.pi/skills/`](./.pi/skills/) (`audit`, `audit-python`, `deploy-staging`).
   **Objetivos de demo:** [`ex_npm/`](./ex_npm/) (`/skill:audit`) · [`ex_app/`](./ex_app/) (`/skill:audit-python`) · [`ex_staging/`](./ex_staging/) (`/skill:deploy-staging`).
 - [`examples/subagents/`](./examples/subagents/) — ficheros de agente de solo lectura para la extensión de ejemplo de subagentes + el diagrama extensión frente a procesos paralelos (§06).
@@ -93,9 +93,10 @@ tienen **copia en español** (desde el 2026-11-06). La presentación y el materi
 - [`examples/automation/`](./examples/automation/) — print/JSON/RPC/SDK y un **patrón** de GitHub Actions (no es una acción oficial) (§07).
 
 **Parte 2:**
-- [`examples/methodology/`](./examples/methodology/) — el flujo de 11 etapas, un ejemplo de principio a fin, la prevalencia de herramientas, la puerta de salida de cinco comprobaciones, el runbook de operaciones (sincronización de máquinas → registro compartido), el diagrama del flujo; además las `tools/` reales (atlassian, evidence) y los scripts `s3-sync/` (§08, §11).
+- [`examples/methodology/`](./examples/methodology/) — el flujo de 11 etapas, un ejemplo de principio a fin, la prevalencia de herramientas, la puerta de salida de cinco comprobaciones, el runbook de operaciones (sincronización de máquinas → registro compartido), el diagrama del flujo; además las `tools/` reales (atlassian, evidence, knowledge_capture) y los scripts `s3-sync/` (guarda de sobrescritura v2) (§08, §11).
 - [`examples/gsd/`](./examples/gsd/) · [`examples/codegraph/`](./examples/codegraph/) · [`examples/serena/`](./examples/serena/) — las herramientas del método en Pi (§09).
-- [`docs/ai-agents-code-methodology/`](./docs/ai-agents-code-methodology/) — el kit de arranque portable: [`PI_ADAPTATION.md`](./docs/ai-agents-code-methodology/PI_ADAPTATION.md) + [`pi/`](./docs/ai-agents-code-methodology/pi/) (`AGENTS.md.example`, `mcp.json.example`, `settings.json.example`, `extensions/block-external-git.ts`, skills `day`, `atlassian`, `evidence`, `preview`, `kg`, `kg-refresh`, `methodology-plan`, `sanitise-diff`). Las adaptaciones a Cursor y Copilot van en el mismo paquete (§10).
+- [`docs/ai-agents-code-methodology/`](./docs/ai-agents-code-methodology/) — el kit de arranque portable: [`PI_ADAPTATION.md`](./docs/ai-agents-code-methodology/PI_ADAPTATION.md) + [`pi/`](./docs/ai-agents-code-methodology/pi/) (`AGENTS.md.example`, `mcp.json.example`, `settings.json.example`, `extensions/block-external-git.ts`, skills `day`, `atlassian`, `evidence`, `preview`, `kg`, `kg-refresh`, `methodology-plan`, `sanitise-diff`, `knowledge-capture`), y la puerta de integridad de tests en `scripts/`. Las adaptaciones a Cursor y Copilot van en el mismo paquete (§10).
+- **Revisión de la metodología: 2026-12-06.3** — qué cambió desde 2026-11-01: [`METHODOLOGY_REVISION.md`](./docs/ai-agents-code-methodology/METHODOLOGY_REVISION.md) (en inglés).
 - [`docs/synchro/`](./docs/synchro/) — runbooks de sincronización: `machine-sync/`, `laptop-to-main/` y `s3-sync/` (§11).
 
 **Parte 3:**

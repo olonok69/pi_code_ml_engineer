@@ -1,6 +1,7 @@
 ---
 name: evidence
 description: Collect the evidence of a service run (source as it was at the run, generated artefact, result JSON, log lines, manifest) from a non-prod environment by app URL, document id or container id + file name, or discover every failed run in a time window. Read-only. Use when a document failed or is reported, when QA/support sends an app URL, or to gather a ticket's evidence.
+version: 2026-12-06.3
 ---
 
 # evidence: capture run evidence (read-only)

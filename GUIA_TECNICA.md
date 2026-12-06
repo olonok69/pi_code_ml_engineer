@@ -803,6 +803,29 @@ Diagrama: [`methodology/flow.png`](./examples/methodology/flow.png) (fuente `flo
 > Deriva el objetivo de la estructura del documento y del contrato, y dilo claramente cuando la expectativa del ticket
 > sea errónea (caso real: el ticket decía 12; la respuesta correcta era 13).
 
+> **El autor no mueve su propia portería** (revisión 2026-12-06.3). Una sesión que escribe el código *y* su
+> test también puede hacer pasar el test cambiando el test — quitar un assert, aflojar un valor esperado,
+> marcarlo skip. Así que, una vez confirmado el RED, sus aserciones quedan **congeladas**: registra el commit
+> RED, ejecuta [`scripts/test_integrity_gate.py`](./docs/ai-agents-code-methodology/scripts/test_integrity_gate.py)
+> `--base <red-sha>` con la herramienta `bash` de Pi antes de declarar GREEN, y que **solo la persona** apruebe
+> un debilitamiento, con su motivo, en `.test-integrity-allow`. La puerta falla cerrada y se validó a sí misma
+> con un fichero de tests vaciado. Para helpers puros sobre *formas* de entrada, añade un test de propiedades
+> cuyos generadores incluyan a propósito los bordes (vacío, un carácter, el token al principio/final, longitud
+> máxima) — un generador de rango completo rara vez encuentra el borde — y luego planta el bug y míralo ponerse
+> en rojo antes de fiarte del verde.
+>
+> **Haz el canario de lo negativo, no solo de lo positivo.** Un resultado limpio ("nada encontrado", "sin
+> regresiones") es la lectura que hay que demostrar capaz de cambiar. Los fallos más caros aquí son
+> **instrumentos que informan de éxito sin hacer nada** — una salvaguarda cuya comprobación nunca se ejecuta,
+> un contador cuyo patrón nunca coincide, un bloqueo cuyo error de lectura se convierte en "desbloqueado". La
+> revisión de código no los ve y los tests afirman lo mismo equivocado; solo un caso de respuesta conocida que
+> *debería* fallar puede. Si no puedes construir ese caso, no tienes una puerta — tienes un comentario.
+>
+> **Persistir = elementos de conocimiento.** La etapa 11 escribe cada lección / restricción / decisión /
+> convención duradera una sola vez, como `data/changes/knowledge/<owner>/<fecha>-<slug>.md` con su **dominio**
+> (`[product]`, `[methodology]` o ambos); la memoria del agente — en Pi, tus notas de sesión — guarda solo el
+> estado en curso. `/skill:day end` lo pide cada día.
+
 ### Precedencia de herramientas (ver [`methodology/tools.md`](./examples/methodology/tools.md))
 `AGENTS.md` no solo dice *qué* hacer, sino **con qué herramienta y en qué orden**
 (barato→caro, determinista→probabilista):
@@ -1016,6 +1039,9 @@ archivarlo todo; y cada compañero acaba con **su propio índice privado** de la
 | ⚠️⚠️ **Protege AMBAS direcciones** | Medido: dos máquinas editaron el registro de estado la misma tarde; el segundo push sustituyó al primero — **11 líneas perdidas, sin conflicto, sin error**. Protege el push: si la copia almacenada cambió desde tu último sync, **niégate (exit 4 / `REFUSED`)**. Vía de escape `--allow-clobber`, documentada con la razón para no usarla. |
 | ⚠️ **Un fichero por máquina necesita exactamente UN escritor, impuesto en la herramienta** | Nuestra herramienta subía la copia que cada máquina tenía del fichero de todos, haciendo retroceder el registro de un compañero. **El primer síntoma fue una conclusión errónea sobre una persona.** |
 | ⚠️ **Una salvaguarda que da falsas alarmas el primer día enseña a la gente a saltársela** | La salvaguarda ahora pregunta: *¿esta subida cambiaría realmente el objeto almacenado?* **La tasa de falsos positivos de una salvaguarda es una propiedad de seguridad.** |
+| ⚠️⚠️ **Guarda v2: todos los ficheros, en ambas direcciones** (2026-11-27) | La guarda de ficheros hub cubría un puñado; una máquina que no había hecho pull subió copias viejas de los documentos de ticket de un compañero encima de sus ediciones **tres veces en una semana**. Ahora, por clave: cambiado solo en el almacén → se toma el suyo (push: `stale … skipped`); solo aquí → se conserva el nuestro (pull: `keep …`); en ambos → **pull exit 6 / push exit 4**, se fusiona y luego `--mark-merged`. Una edición del mismo tamaño es invisible para `aws s3 sync`, así que la guarda la descarga ella misma. |
+| **Haz reversible una sobrescritura antes de hacerla** | Toda operación masiva que pueda sustituir trabajo local guarda una instantánea de lo que va a sustituir, imprime la lista y dice el comando para deshacerlo. La pérdida de una sincronización rutinaria que "salió bien" es silenciosa y se descubre días después, si se descubre. |
+| **Un nombre no es una identidad entre sistemas** | Antes de sincronizar dos sistemas, pregunta si ambos tratan los nombres igual — mayúsculas, normalización Unicode, separadores de ruta, límites de longitud. Un nombre de fichero de macOS llevaba U+202F antes de "PM"; una clave tecleada nunca coincidía. Construye los borrados a partir de un listado (`delete.sh --find`), nunca de una ruta tecleada. |
 
 **La parte específica del agente — la máquina tiene un rol.** Cada máquina declara `MACHINE_NAME` /
 `MACHINE_ROLE` en su `config.env`; `identity.sh --write` genera un `IDENTITY.md` **local a la máquina**, y `AGENTS.md`

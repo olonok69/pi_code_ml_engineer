@@ -1,4 +1,4 @@
-# `tools/` — two read-mostly tools for the agent (and two that stay in the project)
+# `tools/` — three tools for the agent (and three that stay in the project)
 
 Genericised copies of two real project tools. Both share one idea: **the agent can read far more than
 it can write**, and that boundary is enforced in code, not in an instruction. That matters even more in
@@ -8,6 +8,7 @@ Pi, which has no command allowlist: the tool's own construction is the gate.
 |---|---|---|
 | [`atlassian/`](./atlassian/) | **Read-only** Jira + Confluence client (`atl.py`) and the only write path — to one Confluence page, with human confirmation (`confluence_write.py`) | [`atlassian`](../../skills-plugins/.pi/skills/atlassian/SKILL.md) |
 | [`evidence/`](./evidence/) | The reusable core of run-evidence capture: pick the **S3 version** a run really used, read-only AWS client, signed-URL scrubbing | [`evidence`](../../skills-plugins/.pi/skills/evidence/SKILL.md) |
+| [`knowledge_capture/`](./knowledge_capture/) | The shared **knowledge record**: item format (with `domain:`), validation, the common client-name list and its whole-word scan (`names-scan`), the one-off memory inventory | [`day`](../../skills-plugins/.pi/skills/day/SKILL.md) step 1b of `day end`, [`knowledge-capture`](../../../docs/ai-agents-code-methodology/pi/skills/knowledge-capture/SKILL.md), [`sanitise-diff`](../../../docs/ai-agents-code-methodology/pi/skills/sanitise-diff/SKILL.md) |
 
 ```bash
 cd examples/methodology/tools
@@ -95,7 +96,30 @@ fail with `SOURCE_GRACE = 0`. Canary against a known answer, and on more than on
 Exit codes: 0 ok · 1 usage · 2 login (`aws sso login`, do not diagnose) · 3 AWS error · 4 nothing found ·
 5 guard (narrow `--since`) · 6 the bucket no longer guarantees old versions.
 
-## 3. Not shipped here: `preview/` and `ticket_status/`
+## 3. `knowledge_capture/` — durable knowledge, one file per item
+
+Agent memory keeps only personal, in-flight state. Anything someone else would be worse off not knowing — a
+lesson, a constraint, a decision, a convention — is written **once** into the shared record as
+`data/changes/knowledge/<owner>/<YYYY-MM-DD>-<slug>.md`. One writer per file is what makes a last-writer-wins
+sync safe; the push only sends this owner's items. Standard-library Python, 55 offline tests.
+
+```bash
+python3 knowledge_capture/knowledge_capture.py owner                 # who you write as (git user.email)
+python3 knowledge_capture/knowledge_capture.py validate data/changes/knowledge/<owner>
+python3 knowledge_capture/knowledge_capture.py names-check data/changes/knowledge/<owner> --names data/changes/sanitise-names.d
+git diff --cached | python3 knowledge_capture/knowledge_capture.py names-scan --names .sanitise-names
+```
+
+- Every item carries `domain:` — `[product]`, `[methodology]`, or both only when a reader of **each** would be worse
+  off without it — so the knowledge graph can keep both and still let a product question leave the methodology
+  out. `validate` rejects an item without it.
+- The client-name list is **common**: one file per addition under `data/changes/sanitise-names.d/`, rebuilt into the
+  gitignored `.sanitise-names` on every pull. A missing or empty list is **ABORT**, never a silent pass.
+- `origin_tool` accepts `pi` in this course copy (the project tool knows `claude-code`, `cursor`, `human`). The
+  one-off `inventory` scans Claude Code memory and Cursor rules/plans; it has no Pi source (Pi has no
+  auto-memory) — list your Pi session notes and `~/.pi/agent/AGENTS.md` by hand.
+
+## 4. Not shipped here: `preview/`, `ticket_status/` and `ticket_card/`
 
 Two more project tools are referenced by skills but are **not** copied into the course, because both are
 bound to one product rather than to the method:
@@ -104,5 +128,6 @@ bound to one product rather than to the method:
 |---|---|---|---|
 | `preview/` (`preview.sh`) | [`preview`](../../skills-plugins/.pi/skills/preview/SKILL.md) | Drives the **consumer app's real preview page** and the **deployed service image** (Docker, a consumer clone, real LLM calls). A generic copy would be a re-implementation of a product UI, which is exactly what the tool refuses to be. | The pattern: *before* = what the environment ran (from `evidence`), *after* = the code under test **in the deployed image**, both rendered by the **real** consumer page, plus an item-by-item `compare.txt`. Run folders live **outside** `data/`. |
 | `ticket_status/` (`sync.py`) | [`day`](../../skills-plugins/.pi/skills/day/SKILL.md) step 3b (optional) | Maps one tracker's workflow states and one Git host's PR data into one team's status workbook. | Publisher writes, contributors only read (a binary workbook with two writers is last-writer-wins); a **canary** check before any write. |
+| `ticket_card/` | [`day`](../../skills-plugins/.pi/skills/day/SKILL.md) step 3d (optional) | Validates one team's ticket front-matter (`group:` product / platform / methodology) against its status table. | Every ticket carries its group in its own doc; a table covers tickets owned by others, so nobody edits a colleague's file. |
 
 Both live beside `evidence/` in the project's shared record (`data/changes/tools/`), not in git.

@@ -1,6 +1,7 @@
 ---
 name: preview
 description: Show a processed document in the product's real preview page locally — what an environment produced (before) next to what the code under test produces on the same input inside the deployed service image (after), with an item-by-item compare. Non-prod environments only. Use to see a fix the way QA will see it before merging, to look at a reported document without logging in to the app, or to check that a branch changes (or does not change) a given document.
+version: 2026-12-06.3
 ---
 
 # preview: before/after of a document in the real preview page (local)
@@ -25,6 +26,11 @@ cd data/changes/tools/preview
 - Needs locally: Docker, `uv`, the AWS CLI, the document converter the service uses (e.g. LibreOffice), a
   clone of the **consumer** app (for its real preview page and data adapter) and the test env file with
   the model API key: the after makes **real LLM calls**.
+- `--file <path>` (a local document that never ran in any environment, e.g. from a support case): there is no
+  before; the page shows the after alone and `compare.txt` holds the counts. ⛔ Keep that file **outside `data/`**
+  (it is pushed to the shared store); the script should refuse a path inside it, and `--stop` deletes the
+  `file_*` run folders — always `--stop` after a support case. Never attach or paste the document or its output
+  anywhere (ticket, chat, PR); report counts, refer to the customer by role.
 - It opens a local index page (before and after panes on their own ports). Views: default = side by side;
   `--before-only` = no re-run (also the automatic fallback if the after fails); `--after-only` = one pane,
   the compare still runs and a failed after is an error. The two exclude each other.

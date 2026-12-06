@@ -54,7 +54,7 @@ roles as in the Claude Code setup — they speak MCP in both products.
 | 3 | Provenance | Repro on pre-change baseline; classify regression vs pre-existing | Shell + git · same contract harness |
 | 4 | Investigate | Cheap deterministic oracle before expensive model diagnosis | CodeGraph → Serena → `_diag_*.py` / parser |
 | 5 | Plan | Switch to **Plan** mode; present options; get explicit agreement | Plan mode · write plan into issue note |
-| 6 | Implement | Agent mode; TDD RED → GREEN; minimal diff | Editor tools · pytest / local test runner |
+| 6 | Implement | Agent mode; TDD RED → GREEN; minimal diff. Once RED, the test is frozen: no removed asserts, loosened expected values or added skip/xfail without the human's recorded approval (test-integrity gate, `--base <red-sha>`). Pure input-shape helpers get a property test with boundary values in the generators, canaried with a planted bug | Editor tools · pytest / local test runner · `scripts/test_integrity_gate.py` |
 | 7 | Verify | Unit + scoped + full suite; outbound gate ×5 (canary instrument · contract via last writer · member list not totals · shipping artifact · look at output) | Tests · Playwright · Docker |
 | 8 | Document | Write-once: issue note, STATUS pointer, QA, handover | Templates under `data/changes/` |
 | 9 | Sanitise | Scan **added** staged lines for names/IDs/secrets/attribution | Skill `sanitise-diff` · hook optional |

@@ -3,6 +3,7 @@ name: methodology-plan
 description: >-
   Fill the methodology planning template after inbound triage and cheap
   investigation. Use before writing production code (Pi has no built-in plan mode: the plan is a file the human agrees to).
+version: 2026-12-06.3
 ---
 
 # methodology-plan
@@ -48,6 +49,7 @@ Issue: <tracker-id> - <short title>
 
 5) Verification plan
 - RED test: <test id>
+- RED sha (recorded once RED is confirmed; the test is frozen from here): <sha> — gate: `python3 scripts/test_integrity_gate.py --base <sha>` clean before GREEN
 - Scoped suite: <command>
 - Regression suite: <command>
 - Contract output repro: <command/path>

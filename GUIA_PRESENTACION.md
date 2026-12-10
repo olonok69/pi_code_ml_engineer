@@ -481,6 +481,8 @@ agente y un push sin revisar.
 > causa sin llamar al modelo → plan acordado → ROJO → arreglo estructural → verificado con el wrapper y dentro de
 > la imagen desplegada → saneado → la persona hace el push.
 
+**Revisión 2026-12-06.3.** La etapa 6 es ahora una puerta: una vez el test está en RED, el autor no puede debilitarlo. El script compara el test con el commit RED; solo la persona aprueba un debilitamiento, con su motivo.
+
 ### Diapositiva 24 — La puerta de salida son cinco comprobaciones
 
 **(0)** canario del instrumento de medida contra un caso con respuesta conocida; **(1)** reproducir en la etapa
@@ -495,6 +497,8 @@ recuperación, reconstrucción real <1 %); una **puerta estructural leída como 
 conectado mientras el 56 % de los nombres estaban mal).
 
 🗣️ *"El modelo no se gana la confianza gratis: se la gana decisión a decisión, con pruebas; y en Pi no hay popup detrás del que esconderse."*
+
+**Revisión 2026-12-06.3.** El fallo que parece un éxito: una salvaguarda cuya comprobación nunca se ejecuta, un contador cuyo patrón nunca coincide. La revisión y los tests no lo ven; solo lo atrapa un caso que debería fallar.
 
 ---
 
@@ -638,6 +642,8 @@ copia byte a byte.
   apunta a él. El hábito es una rutina, no un párrafo: **`/skill:day start`** y **`/skill:day end`**.
 
 🗣️ *"Cuando el rastro duradero pasa de una máquina a un equipo, el agente tiene que saber en qué máquina está antes de actuar."*
+
+**Revisión 2026-12-06.3.** La guarda v2 conserva tu edición sin publicar en un pull, se salta un fichero viejo en un push y se detiene si ambos lados lo editaron. Haz reversible una sobrescritura antes de hacerla, y luego innecesaria.
 
 ---
 

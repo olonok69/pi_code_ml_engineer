@@ -10,7 +10,9 @@
 > | 1 | Claude Code | [`../claude_code_ml_engineer`](https://github.com/olonok69/claude_code_ml_engineer/blob/master/README_EN.md) |
 > | 2 | Cursor | [`../cursor_code_ml_engineer`](https://github.com/olonok69/cursor_code_ml_engineer/blob/main/README_EN.md) |
 > | 3 | **Pi** | this repo |
-> | 4 (upcoming) | GitHub Copilot | `copilot_code_ml_engineer` (not published yet) |
+> | 4 | GitHub Copilot | [`../copilot_code_ml_engineer`](https://github.com/olonok69/copilot_code_ml_engineer/blob/main/README.md) |
+> | 5 | Codex CLI | [`../codex_code_ml_engineer`](https://github.com/olonok69/codex_code_ml_engineer/blob/main/README.md) |
+> | 6 | OpenClaw | [`../openclaw_code_ml_engineer`](https://github.com/olonok69/openclaw_code_ml_engineer/blob/main/README.md) |
 >
 > Links to sibling volumes assume the folders sit side by side.
 

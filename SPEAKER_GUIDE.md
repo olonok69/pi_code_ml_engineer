@@ -463,6 +463,8 @@ the agent and an unreviewed push.
 > cause with no model call → plan agreed → RED → structural fix → verified via the wrapper and inside the
 > deployed image → sanitise → the human pushes.
 
+**Revision 2026-12-06.3.** Stage 6 is now a gate: once the test is RED, the author may not weaken it. The gate script diffs the test against the RED commit; only the human approves a weakening, with a reason.
+
 ### Slide 24 — The outbound gate is five checks
 
 **(0)** canary the measuring instrument on a known-answer case; **(1)** reproduce at the real output stage (the
@@ -476,6 +478,8 @@ couldn't fail** (a detector firing on 0 of 190 corpus documents reads the same w
 **structural gate read as semantic** (everything present and wired while 56% of names were wrong).
 
 🗣️ *"The model doesn't earn trust for free: it earns it decision by decision, with evidence — and in Pi there's no popup to hide behind."*
+
+**Revision 2026-12-06.3.** The failure that looks like success: a guard whose check never runs, a counter whose pattern never matches. Code review and tests both miss it; only a case that should fail catches it.
 
 ---
 
@@ -612,6 +616,8 @@ auto-mount a late USB; verify the copy byte by byte.
   points at it. The habit is a routine, not a paragraph: **`/skill:day start`** and **`/skill:day end`**.
 
 🗣️ *"When the durable trail goes from one machine to a team, the agent has to know which machine it's on before it acts."*
+
+**Revision 2026-12-06.3.** Guard v2 keeps your unpushed edit on a pull, skips a stale file on a push, and stops on a both-sides edit. Make an overwrite reversible before you make it, then make it unnecessary.
 
 ---
 

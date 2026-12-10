@@ -11,7 +11,9 @@
 > | 1 | Claude Code | [`../claude_code_ml_engineer`](https://github.com/olonok69/claude_code_ml_engineer/blob/master/README.md) |
 > | 2 | Cursor | [`../cursor_code_ml_engineer`](https://github.com/olonok69/cursor_code_ml_engineer/blob/main/README.md) |
 > | 3 | **Pi** | este repo |
-> | 4 (próximo) | GitHub Copilot | `copilot_code_ml_engineer` (aún no publicado) |
+> | 4 | GitHub Copilot | [`../copilot_code_ml_engineer`](https://github.com/olonok69/copilot_code_ml_engineer/blob/main/README_ES.md) |
+> | 5 | Codex CLI | [`../codex_code_ml_engineer`](https://github.com/olonok69/codex_code_ml_engineer/blob/main/README_ES.md) |
+> | 6 | OpenClaw | [`../openclaw_code_ml_engineer`](https://github.com/olonok69/openclaw_code_ml_engineer/blob/main/README_ES.md) |
 >
 > Los enlaces a los volúmenes hermanos suponen que las carpetas están una al lado de la otra.
 

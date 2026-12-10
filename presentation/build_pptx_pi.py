@@ -902,12 +902,12 @@ def slide_22(prs):
         ("3", "Regression vs. pre-existing (prove it)", True),
         ("4", "Investigate: cheap deterministic oracle", False),
         ("5", "Plan in data/changes/ → explicit human agreement", True),
-        ("6", "Implement: TDD RED → GREEN, minimal", False),
+        ("6", "Implement: TDD RED → GREEN; RED is frozen (test-integrity gate)", True),
         ("7", "Verify: outbound gate ×5 (instrument → list → image → look)", True),
         ("8", "Document — each thing once", False),
         ("9", "Sanitize — added lines (/skill:sanitise-diff)", False),
         ("10", "Handoff: the human does push / PR", False),
-        ("11", "Review + persist lessons (/skill:kg-refresh)", True),
+        ("11", "Review + persist: knowledge items + /skill:day end", True),
     ]
     for i, (number, text, gate) in enumerate(steps):
         x = 0.7 if i < 6 else 6.85
@@ -927,7 +927,7 @@ def slide_23(prs):
                    "The outbound gate is five checks", 23)
     rows = [
         ("0 · Instrument",
-         "Canary every _diag_*/_sweep_* on a KNOWN-ANSWER case before trusting it"),
+         "Canary on a KNOWN-ANSWER case — the negative too: prove a clean result can change"),
         ("1 · Real stage",
          "Reproduce at the wrapper that builds the contract — not an internal extract()"),
         ("2 · Member list",
@@ -946,8 +946,8 @@ def slide_23(prs):
           "that never applied the real perturbation · a structural gate read as a semantic "
           "one.", 11.5, TEXT),
     ], ls=1.08)
-    quote(slide, "Identical role in Claude Code, Cursor and Pi — only which agent runs "
-                 "it changes.")
+    quote(slide, "An instrument that cannot report a problem is indistinguishable from "
+                 "one reporting there is none.")
 
 
 def slide_24(prs):
@@ -1121,10 +1121,10 @@ def slide_29(prs):
     ], BLUE, 1.85)
     card(slide, 0.7, 4.95, 11.95, 1.25,
          "The starter kit: PI_ADAPTATION.md (docs/ai-agents-code-methodology/)", [
-             "Mapping + pi/ (AGENTS.md, mcp.json, settings.json, block-external-git.ts, "
-             "skills day/atlassian/evidence/preview/kg…) ready to copy",
-             "kg-refresh caveat: its extraction step needs subagents → extension, or keep "
-             "that one step in Claude Code",
+             "Mapping + pi/ (AGENTS.md, mcp.json, settings.json, git-gate extension, 9 skills) "
+             "+ test_integrity_gate.py, ready to copy",
+             "kg-refresh: the rebuild's extraction step STAYS in Claude Code (needs subagents); "
+             "request/queue/query run in Pi",
          ], ACCENT, 0.35)
     quote(slide, "Third agent, same discipline: Claude Code → Cursor → Pi, "
                  "and the gates did not move.")
@@ -1142,14 +1142,14 @@ def slide_30(prs):
     card(slide, 6.8, 2.0, 5.85, 2.55, "B · Day to day: S3-backed record", [
         "Narrow scope: changes/**/*.md + graph (no client data)",
         "Write via sync; read via READ-ONLY mount",
-        "Dry-run by default; guard BOTH directions",
+        "Dry-run by default; guard v2: every file, both ways (pull exit 6 · push exit 4)",
         "ONE publisher. Derived is per file, not per folder",
     ], GREEN, 1.65)
     card(slide, 0.7, 4.7, 11.95, 1.5,
          "Agent-specific: machine-local IDENTITY.md", [
              "Each machine declares MACHINE_NAME + MACHINE_ROLE (publisher | contributor)",
-             "AGENTS.md points to IDENTITY.md — the session reads its role BEFORE acting; "
-             "/skill:day start | end packages the habit",
+             "AGENTS.md points to IDENTITY.md — role read BEFORE acting; "
+             "/skill:day start | end: kit check, knowledge items, KG due",
          ], ACCENT, 0.55)
     quote(slide, "When the durable trail moves from one machine to a team, the agent "
                  "must know which machine it is on before acting.")
@@ -1207,7 +1207,7 @@ def slide_33(prs):
     ])
     card(slide, 7.35, 1.92, 5.3, 2.5, "In Pi", [
         "/skill:kg — works unchanged (deterministic scripts)",
-        "/skill:kg-refresh — bookends work; the extraction step assumes Claude Code's Agent tool",
+        "/skill:kg-refresh — bookends work; the extraction step stays in Claude Code",
         "graphify support for Pi: UNVERIFIED",
         "test_kg_*.py — the bookends, TESTED",
     ], BLUE, 1.6)
@@ -1219,7 +1219,7 @@ def slide_33(prs):
            "the repo and artifacts are copied back.", 11.5, TEXT)],
         [R("Honest split for Pi:  ", 12, GREEN, True),
          R("keep Pi for the deterministic bookends and queries; run the semantic step "
-           "from Claude Code, or adapt it to the subagent extension.", 11.5, TEXT)],
+           "from Claude Code. Knowledge items (with a domain) are now part of the corpus.", 11.5, TEXT)],
     ], sa=8, ls=1.12)
     quote(slide, "Staging with provenance: <ticket>__<ticket>.md, hub__STATUS.md, "
                  "memory__x.md — every node traces to its source.")

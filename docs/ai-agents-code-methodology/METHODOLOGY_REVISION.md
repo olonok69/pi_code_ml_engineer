@@ -42,5 +42,6 @@
     none); the no-push guard remains the global `block-external-git.ts` extension; a "Pi" column in the
     `day` routine table ([`../synchro/s3-sync/README.md`](../synchro/s3-sync/README.md)).
 
-Not changed in this revision: the decks (see `presentation/_PENDING_DECK_UPDATE_2026-12-06.md`) and the
-Pi facts themselves (last verified against Pi 1.5.0 on 2026-11-06).
+The deck was rebuilt for this revision on 2026-12-10 (still 37 slides; printed slides 23, 24, 30, 31 and 34
+changed) and both speaker guides narrate the changes. Not changed: the Pi facts themselves (last verified
+against Pi 1.5.0 on 2026-11-06).
